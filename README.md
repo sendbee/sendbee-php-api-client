@@ -99,6 +99,11 @@ The client library includes comprehensive model support with all fields returned
 - `meta_data` - Additional metadata as an array
 - `from_user_id` - UUID of sender user
 - `to_user_id` - UUID of recipient user
+- `member` - Who sent an outbound message, as a `MessageMember` model, or `null` (see [Fetch messages in a conversation](#fetch-messages))
+
+**MessageMember Model**:
+- `id` - Team member UUID (same as the `id` from [Fetch team members](#fetch-team-members) and `agent_id` when sending), or `null` for sender types and members that no longer exist
+- `name` - Team member / AI assistant name, or sender type (`broadcast`, `bot`, `flow`, `api`, `front`, `zapier`)
 
 **MessageTemplate Model**:
 - `rejected_reason` - Reason for template rejection (when applicable)
@@ -875,8 +880,7 @@ if ($response->isSuccess()) {
 ```
 
 
-#update-single-conversation
-### <a name='fetch-messages'>Update a single conversation</a>
+### <a name='update-single-conversation'>Update a single conversation</a>
 
 ```php
 // parameters
@@ -969,6 +973,11 @@ if ($response->isSuccess()) {
         echo "\n direction: ", $message->direction;
         echo "\n sent_at: ", $message->sent_at;
 
+        // who sent the message (outbound messages only, can be null)
+        if ($message->member) {
+            echo "\n member -> id: ", $message->member->id;
+            echo "\n member -> name: ", $message->member->name;
+        }
     }
 } else {
     /**
@@ -981,6 +990,16 @@ if ($response->isSuccess()) {
     }
 }
 ```
+
+`$message->member` tells who sent an outbound message ([API docs](https://developer.ainumber.com/#message-member)):
+
+| API value | `$message->member` | Meaning |
+|---|---|---|
+| `{"id": "<uuid>", "name": "Jane Doe"}` | `MessageMember` | Sent by a team member or AI assistant. `id` is the team member ID from [Fetch team members](#fetch-team-members), also accepted as `agent_id` when sending. |
+| `{"id": null, "name": "Jane Doe"}` | `MessageMember` (`id` is `null`) | Sent by a team member who no longer exists. |
+| `{"id": null, "name": "broadcast"}` | `MessageMember` (`id` is `null`) | Sent by a sender type: `broadcast`, `bot`, `flow`, `api`, `front` or `zapier`. Messages sent through the API show `api`, even when `agent_id` was set. |
+| `null` | `null` | Outbound message whose sender is not known. |
+| key missing | `null` | Inbound messages and activity rows (assignments etc.). |
 
 ## Sending messages
 
@@ -1582,3 +1601,5 @@ To authenticate requests that we make to your webhook URL, take this token from 
 $requestIsValid = \Sendbee\Api\Client::verifyToken($secret, $token);
 
 ```  
+
+The `message.sent` webhook payload has the same `member` field as [fetched messages](#fetch-messages), telling who sent the message. This client only authenticates webhook requests and does not parse their payloads.

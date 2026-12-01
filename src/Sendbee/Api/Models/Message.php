@@ -22,6 +22,9 @@ use Sendbee\Api\Support\Model;
  * @property array  $meta_data Message metadata
  * @property string $from_user_id From user ID
  * @property string $to_user_id To user ID
+ * @property MessageMember|null $member Who sent an outbound message (team member, AI assistant or
+ *           sender type); null for inbound messages, activity rows and outbound messages
+ *           whose sender is not known
  */
 class Message extends Model
 {
@@ -39,6 +42,7 @@ class Message extends Model
             'meta_data'     => self::fieldArray(),
             'from_user_id'  => self::fieldUUID(),
             'to_user_id'    => self::fieldUUID(),
+            'member'        => self::fieldNullableModel(MessageMember::class),
         ];
     }
 }

@@ -43,6 +43,17 @@ class Model
     }
 
     /**
+     * Creates a new UUID field container that keeps null as null
+     * (fieldUUID() converts null to an empty string)
+     *
+     * @return FieldNullableText
+     */
+    public static function fieldNullableUUID()
+    {
+        return new FieldNullableText();
+    }
+
+    /**
      * Creates a new DateTime field container
      *
      * @return FieldText
@@ -72,6 +83,19 @@ class Model
     public static function fieldModel($itemClass)
     {
         return new FieldModel($itemClass);
+    }
+
+    /**
+     * Creates a new field container for the specified model that can be null:
+     * the value is null when the field is missing or the API returns null
+     * (fieldModel() always holds a model instance)
+     *
+     * @param $itemClass
+     * @return FieldNullableModel
+     */
+    public static function fieldNullableModel($itemClass)
+    {
+        return new FieldNullableModel($itemClass);
     }
 
     /**
