@@ -18,7 +18,7 @@ class BaseClient
 
     // keep in sync with release tags - the API uses the versioned
     // User-Agent to decide which response fields a client understands
-    const VERSION = '1.7.0';
+    const VERSION = '1.8.0';
 
     protected static $baseURL = 'https://api-v2.sendbee.io';
     protected static $returnRawGuzzleResponse = false;
